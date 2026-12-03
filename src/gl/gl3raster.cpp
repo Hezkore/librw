@@ -169,6 +169,13 @@ rasterCreateCameraTexture(Raster *raster)
 		natras->hasAlpha = 1;
 		natras->bpp = 2;
 		break;
+	case Raster::C16161616:
+		natras->internalFormat = GL_RGBA16;
+		natras->format = GL_RGBA;
+		natras->type = GL_UNSIGNED_SHORT;
+		natras->hasAlpha = 0;	// like C888, so binding it turns on no blending
+		natras->bpp = 8;
+		break;
 	}
 
 	// i don't remember why this was once here...
@@ -200,8 +207,19 @@ rasterCreateCameraTexture(Raster *raster)
 	glGenFramebuffers(1, &natras->fbo);
 	bindFramebuffer(natras->fbo);
 	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, natras->texid, 0);
+	bool isComplete = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
 	bindFramebuffer(0);
 	natras->fboMate = nil;
+
+	// a format the driver cannot render to
+	if(!isComplete){
+		glDeleteFramebuffers(1, &natras->fbo);
+		natras->fbo = 0;
+		glDeleteTextures(1, &natras->texid);
+		natras->texid = 0;
+		RWERROR((ERR_NOTEXTURE));
+		return nil;
+	}
 
 	return raster;
 }

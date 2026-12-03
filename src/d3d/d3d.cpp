@@ -289,6 +289,7 @@ static RasterFormatInfo formatInfoRW[16] = {
 	{ D3DFMT_D24X8,    32, 0, Raster::D24 },
 	{ D3DFMT_D32,      32, 0, Raster::D32 },
 	{ D3DFMT_X1R5G5B5, 16, 0, Raster::C555 },
+	{ D3DFMT_A16B16G16R16, 64, 0, Raster::C16161616 },	// no alpha, so binding it turns on no blending
 };
 
 static RasterFormatInfo formatInfoFull[] = {
@@ -455,11 +456,12 @@ rasterCreateCameraTexture(Raster *raster)
 	else
 		levels = 1;
 
-	IDirect3DTexture9 *tex;
-	d3ddevice->CreateTexture(raster->width, raster->height,
+	IDirect3DTexture9 *tex = nil;
+	if(FAILED(d3ddevice->CreateTexture(raster->width, raster->height,
 				levels,
 				(natras->autogenMipmap ? D3DUSAGE_AUTOGENMIPMAP : 0) | D3DUSAGE_RENDERTARGET,
-				(D3DFORMAT)natras->format, D3DPOOL_DEFAULT, &tex, nil);
+				(D3DFORMAT)natras->format, D3DPOOL_DEFAULT, &tex, nil)))
+		tex = nil;
 	assert(natras->texture == nil);
 	natras->texture = tex;
 	if(natras->texture == nil){

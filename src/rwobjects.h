@@ -285,6 +285,7 @@ struct Raster
 		D24        = 0x0800,
 		D32        = 0x0900,
 		C555       = 0x0A00,
+		C16161616  = 0x0B00,	// camera textures only, for blending past 8 bits
 		AUTOMIPMAP = 0x1000,
 		PAL8       = 0x2000,
 		PAL4       = 0x4000,

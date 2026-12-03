@@ -1206,16 +1206,17 @@ static void
 setFrameBuffer(Camera *cam)
 {
 	Raster *fbuf = cam->frameBuffer->parent;
-	Raster *zbuf = cam->zBuffer->parent;
+	// a camera that only draws 2D may have no depth buffer
+	Raster *zbuf = cam->zBuffer ? cam->zBuffer->parent : nil;
 	assert(fbuf);
 
 	Gl3Raster *natfb = PLUGINOFFSET(Gl3Raster, fbuf, nativeRasterOffset);
-	Gl3Raster *natzb = PLUGINOFFSET(Gl3Raster, zbuf, nativeRasterOffset);
 	assert(fbuf->type == Raster::CAMERA || fbuf->type == Raster::CAMERATEXTURE);
 
 	// Have to make sure depth buffer is attached to FB's fbo
 	bindFramebuffer(natfb->fbo);
 	if(zbuf){
+		Gl3Raster *natzb = PLUGINOFFSET(Gl3Raster, zbuf, nativeRasterOffset);
 		if(natfb->fboMate == zbuf){
 			// all good
 			assert(natzb->fboMate == fbuf);
